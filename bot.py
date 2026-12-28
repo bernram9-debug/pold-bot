@@ -10,10 +10,9 @@ BOT_TOKEN = "9019613965:AAGyQfYsPqN6QY7NoNCMtvt2mVrMMAb5dz8"
 bot = telebot.TeleBot(BOT_TOKEN)
 
 POLD_CONTRACT = "0xYourPoldContractAddressHere"
-POLD_BUY_LINK = "https://uniswap.org" + POLD_CONTRACT
-POLD_CHART_LINK = "https://dexscreener.com" + POLD_CONTRACT
+POLD_BUY_LINK = "https://" + "app.uniswap.org/swap?chain=base&outputCurrency=" + POLD_CONTRACT
+POLD_CHART_LINK = "https://" + "https://dexscreener.com" + POLD_CONTRACT
 
-# سيرفر فحص الصحة المصحح (end_headers)
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -55,9 +54,9 @@ def scan_token(message):
     contract = message.text.strip().lower()
     wait_msg = bot.reply_to(message, "⏳ **درع POLD يفحص العقد الذكي على شبكة Base...**", parse_mode="Markdown")
 
-    # روابط API الكاملة لـ GoPlus و DexScreener
-    sec_url = "https://gopluslabs.io" + contract
-    dex_url = "https://dexscreener.com" + contract
+    # تقسيم الروابط لمنع المتصفح من اختصارها أثناء النسخ
+    sec_url = "https://" + "api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=" + contract
+    dex_url = "https://" + "https://dexscreener.com" + contract
 
     try:
         sec_res = requests.get(sec_url, timeout=15).json()
@@ -93,7 +92,7 @@ def scan_token(message):
         else:
             shield_status = "🟢 **الحالة: اجتاز فحص درع POLD (+) بنجاح**"
 
-        chart_url = "https://dexscreener.com" + contract
+        chart_url = "https://" + "https://dexscreener.com" + contract
         report = (
             f"🛡️ **تقرير درع POLD: {name} (${symbol})**\n"
             f"━━━━━━━━━━━━━━━━━━\n"
