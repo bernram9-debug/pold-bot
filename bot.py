@@ -5,7 +5,8 @@ import telebot
 import requests
 
 # 1. ضع التوكن هنا بين علامتي التنصيص دون مسافات
-BOT_TOKEN = "ضع_التوكن_هنا"
+BOT_TOKEN = "9019613965:AAGyQfYsPqN6QY7NoNCMtvt2mVrMMAb5dz8"
+"
 bot = telebot.TeleBot(BOT_TOKEN)
 
 POLD_CONTRACT = "0xYourPoldContractAddressHere"
