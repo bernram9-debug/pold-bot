@@ -1,4 +1,5 @@
 import os
+import time
 import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import telebot
@@ -12,11 +13,15 @@ POLD_CONTRACT = "0xYourPoldContractAddressHere"
 POLD_BUY_LINK = "https://uniswap.org" + POLD_CONTRACT
 POLD_CHART_LINK = "https://dexscreener.com" + POLD_CONTRACT
 
+# سيرفر فحص الصحة المصحح (end_headers)
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
-        self.end_response()
+        self.send_header("Content-type", "text/plain")
+        self.end_headers()
         self.wfile.write(b"POLD Shield Bot is Alive!")
+    def log_message(self, format, *args):
+        pass
 
 def run_web_server():
     port = int(os.environ.get("PORT", 10000))
@@ -50,6 +55,7 @@ def scan_token(message):
     contract = message.text.strip().lower()
     wait_msg = bot.reply_to(message, "⏳ **درع POLD يفحص العقد الذكي على شبكة Base...**", parse_mode="Markdown")
 
+    # روابط API الكاملة لـ GoPlus و DexScreener
     sec_url = "https://gopluslabs.io" + contract
     dex_url = "https://dexscreener.com" + contract
 
@@ -110,5 +116,7 @@ def scan_token(message):
 
 if __name__ == "__main__":
     threading.Thread(target=run_web_server, daemon=True).start()
+    bot.remove_webhook()
+    time.sleep(2)
     print("✅ البوت يعمل الآن بنجاح...")
-    bot.infinity_polling()
+    bot.infinity_polling(skip_pending=True)
