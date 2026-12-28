@@ -64,7 +64,7 @@ def scan_token(message):
 
     # روابط الفحص وجلب السعر مقسمة لضمان عملها 100%
     sec_url = "https://" + "api.gopluslabs.io" + "/api/v1/token_security/8453?contract_addresses=" + contract
-    dex_url = "https://" + "https://dexscreener.com" + "/latest/dex/tokens/" + contract
+        dex_url = "https://" + "api." + "dexscreener.com" + "/latest/dex/tokens/" + contract
     chart_url = "https://" + "dexscreener.com" + "/base/" + contract
 
     try:
