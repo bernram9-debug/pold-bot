@@ -4,7 +4,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 import telebot
 import requests
 
-# 1. ضع التوكن الجديد هنا بين علامتي التنصيص
+# 1. ضع التوكن الخاص بك هنا بين علامتي التنصيص
 BOT_TOKEN = "9019613965:AAGyQfYsPqN6QY7NoNCMtvt2mVrMMAb5dz8"
 bot = telebot.TeleBot(BOT_TOKEN)
 
