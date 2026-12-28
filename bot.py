@@ -9,10 +9,14 @@ import requests
 BOT_TOKEN = "9019613965:AAGyQfYsPqN6QY7NoNCMtvt2mVrMMAb5dz8"
 bot = telebot.TeleBot(BOT_TOKEN)
 
+# 2. ضع عنوان عقد عملتك POLD هنا بعد إنشائها على Clanker
 POLD_CONTRACT = "0xYourPoldContractAddressHere"
-POLD_BUY_LINK = "https://" + "app.uniswap.org/swap?chain=base&outputCurrency=" + POLD_CONTRACT
-POLD_CHART_LINK = "https://" + "https://dexscreener.com" + POLD_CONTRACT
 
+# روابط الشراء والتشارت مقسمة لمنع الاختصار أثناء النسخ
+POLD_BUY_LINK = "https://" + "app.uniswap.org" + "/swap?chain=base&outputCurrency=" + POLD_CONTRACT
+POLD_CHART_LINK = "https://" + "dexscreener.com" + "/base/" + POLD_CONTRACT
+
+# سيرفر خفيف لإبقاء استضافة Render المجانية نشطة
 class HealthCheckHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200)
@@ -27,6 +31,7 @@ def run_web_server():
     server = HTTPServer(("0.0.0.0", port), HealthCheckHandler)
     server.serve_forever()
 
+# رسالة الترحيب وقصة الدرع
 @bot.message_handler(commands=['start'])
 def send_welcome(message):
     welcome_text = (
@@ -37,11 +42,13 @@ def send_welcome(message):
     )
     bot.reply_to(message, welcome_text, parse_mode="Markdown", disable_web_page_preview=True)
 
+# أمر عرض معلومات عملة POLD وقصتها
 @bot.message_handler(commands=['pold'])
 def send_pold_info(message):
     pold_text = (
         "🛡️ **عملة درع POLD ($POLD)**\n"
         "━━━━━━━━━━━━━━━━━━\n"
+        "• **القصة:** الوقود ومفتاح الأمان لمنظومة POLD Shield.\n"
         "• **الشبكة:** Base (Clanker Fair Launch)\n"
         "• **السيولة:** مقفلة 100% للأبد 🔒\n"
         f"• **عنوان العقد (CA):** `{POLD_CONTRACT}`\n\n"
@@ -49,14 +56,16 @@ def send_pold_info(message):
     )
     bot.reply_to(message, pold_text, parse_mode="Markdown", disable_web_page_preview=True)
 
+# استقبال عنوان العقد وفحصه على شبكة Base
 @bot.message_handler(func=lambda message: message.text and message.text.strip().startswith("0x") and len(message.text.strip()) == 42)
 def scan_token(message):
     contract = message.text.strip().lower()
     wait_msg = bot.reply_to(message, "⏳ **درع POLD يفحص العقد الذكي على شبكة Base...**", parse_mode="Markdown")
 
-    # تقسيم الروابط لمنع المتصفح من اختصارها أثناء النسخ
-    sec_url = "https://" + "api.gopluslabs.io/api/v1/token_security/8453?contract_addresses=" + contract
-    dex_url = "https://" + "https://dexscreener.com" + contract
+    # روابط الفحص وجلب السعر مقسمة لضمان عملها 100%
+    sec_url = "https://" + "api.gopluslabs.io" + "/api/v1/token_security/8453?contract_addresses=" + contract
+    dex_url = "https://" + "https://dexscreener.com" + "/latest/dex/tokens/" + contract
+    chart_url = "https://" + "dexscreener.com" + "/base/" + contract
 
     try:
         sec_res = requests.get(sec_url, timeout=15).json()
@@ -67,6 +76,7 @@ def scan_token(message):
             bot.edit_message_text("❌ لم أجد بيانات لهذا العقد على شبكة Base. تأكد من صحة العنوان.", message.chat.id, wait_msg.message_id)
             return
 
+        # جلب السعر والسيولة من DexScreener
         price_usd = "غير متوفر"
         liquidity_usd = "غير متوفر"
         try:
@@ -92,7 +102,6 @@ def scan_token(message):
         else:
             shield_status = "🟢 **الحالة: اجتاز فحص درع POLD (+) بنجاح**"
 
-        chart_url = "https://" + "https://dexscreener.com" + contract
         report = (
             f"🛡️ **تقرير درع POLD: {name} (${symbol})**\n"
             f"━━━━━━━━━━━━━━━━━━\n"
